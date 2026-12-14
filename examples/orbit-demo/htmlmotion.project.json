@@ -1,0 +1,15 @@
+{
+  "name": "orbit-demo",
+  "title": "ORBIT — a tiny HTML film",
+  "artist": "HTMLMotion Studio",
+  "entry": "index.html",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 14.0,
+  "audio": "audio/score.mp3",
+  "output": "dist/orbit-demo.mp4",
+  "crf": 18,
+  "preset": "medium",
+  "quality": 92
+}

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" role="img" aria-label="HTMLMotion Studio — write motion in HTML, export it offline">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1d32"/>
+      <stop offset=".55" stop-color="#060c17"/>
+      <stop offset="1" stop-color="#02040a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1310 205) rotate(90) scale(300 430)">
+      <stop offset="0" stop-color="#4db7ff" stop-opacity=".26"/>
+      <stop offset=".45" stop-color="#285f9b" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx=".34" cy=".3" r=".8">
+      <stop offset="0" stop-color="#8bdcff"/>
+      <stop offset=".38" stop-color="#2b6ca3"/>
+      <stop offset=".8" stop-color="#0e2744"/>
+      <stop offset="1" stop-color="#071220"/>
+    </radialGradient>
+    <radialGradient id="core">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset=".22" stop-color="#ffd27a" stop-opacity=".92"/>
+      <stop offset=".55" stop-color="#ff6d82" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#ff6d82" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="42" height="42" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#7fb5d9" opacity=".28"/>
+    </pattern>
+    <pattern id="floor" width="70" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 35.5H70M35 0V36" fill="none" stroke="#79f2ff" stroke-opacity=".06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="420" fill="url(#bg)"/>
+  <rect width="1600" height="420" fill="url(#floor)"/>
+  <rect width="1600" height="420" fill="url(#dots)" opacity=".55"/>
+  <rect width="1600" height="420" fill="url(#glow)"/>
+
+  <!-- orbit illustration -->
+  <g transform="translate(1310 207)">
+    <circle r="152" fill="none" stroke="#f4efe6" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="3 9"/>
+    <g transform="rotate(-24)">
+      <ellipse rx="250" ry="68" fill="none" stroke="#79f2ff" stroke-opacity=".52" stroke-width="1.6"/>
+      <circle cx="250" cy="0" r="15" fill="#79f2ff" opacity=".18"/>
+      <circle cx="250" cy="0" r="5.5" fill="#fff5e8"/>
+    </g>
+    <g transform="rotate(38)">
+      <ellipse rx="292" ry="88" fill="none" stroke="#ff4f7e" stroke-opacity=".46" stroke-width="1.6"/>
+      <circle cx="-176" cy="63" r="14" fill="#ff4f7e" opacity=".2"/>
+      <circle cx="-176" cy="63" r="5" fill="#fff5e8"/>
+    </g>
+    <g transform="rotate(14)">
+      <ellipse rx="206" ry="54" fill="none" stroke="#ffc857" stroke-opacity=".42" stroke-width="1.3"/>
+      <circle cx="-105" cy="-45" r="4" fill="#fff5e8"/>
+    </g>
+    <circle r="86" fill="url(#planet)" stroke="#d7ecff" stroke-opacity=".48" stroke-width="1.5"/>
+    <ellipse rx="86" ry="30" fill="none" stroke="#d7ecff" stroke-opacity=".2" transform="rotate(-12)"/>
+    <ellipse rx="38" ry="86" fill="none" stroke="#d7ecff" stroke-opacity=".14"/>
+    <ellipse cx="-26" cy="-29" rx="42" ry="19" fill="#ffffff" opacity=".08" transform="rotate(-30 -26 -29)"/>
+    <circle r="44" fill="url(#core)"/>
+    <circle r="2.6" fill="#fffaf0"/>
+  </g>
+
+  <!-- text block -->
+  <g font-family="Bahnschrift, 'DIN Alternate', 'Arial Narrow', Arial, sans-serif">
+    <text x="68" y="80" font-family="'Cascadia Mono', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" letter-spacing="2.6" fill="#91a6bd">CODE-DRIVEN ANIMATION · OPEN-SOURCE · OFFLINE · DETERMINISTIC</text>
+    <text x="64" y="174" font-size="82" font-weight="800" letter-spacing="-1" fill="#f4efe6">HTMLMotion <tspan fill="#ffc857">STUDIO</tspan></text>
+    <text x="68" y="225" font-size="26" font-weight="500" fill="#cad8e7">Write motion in HTML. Export it offline.</text>
+  </g>
+
+  <g font-family="'Cascadia Mono', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" letter-spacing="2">
+    <rect x="68" y="263" width="112" height="34" rx="17" fill="#79f2ff" fill-opacity=".08" stroke="#79f2ff" stroke-opacity=".32"/>
+    <text x="124" y="285" text-anchor="middle" fill="#bdefff">CANVAS</text>
+    <rect x="190" y="263" width="126" height="34" rx="17" fill="#ff4f7e" fill-opacity=".08" stroke="#ff4f7e" stroke-opacity=".3"/>
+    <text x="253" y="285" text-anchor="middle" fill="#ffc4d1">SVG / DOM</text>
+    <rect x="326" y="263" width="106" height="34" rx="17" fill="#ffc857" fill-opacity=".08" stroke="#ffc857" stroke-opacity=".32"/>
+    <text x="379" y="285" text-anchor="middle" fill="#ffe2a1">30 FPS</text>
+    <rect x="442" y="263" width="88" height="34" rx="17" fill="#f4efe6" fill-opacity=".06" stroke="#f4efe6" stroke-opacity=".22"/>
+    <text x="486" y="285" text-anchor="middle" fill="#e9e4da">MP4</text>
+  </g>
+
+  <g font-family="'Cascadia Mono', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace">
+    <rect x="68" y="326" width="426" height="48" rx="6" fill="#000000" fill-opacity=".26" stroke="#ffc857" stroke-opacity=".34"/>
+    <text x="88" y="356" font-size="17" font-weight="500" fill="#ffd98a" letter-spacing=".4">$ python bin/htmlmotion export .</text>
+  </g>
+
+  <text x="68" y="400" font-family="'Cascadia Mono', 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" fill="#62788f" letter-spacing="1.5">DETERMINISTIC RENDERAT(T)  →  HEADLESS CHROMIUM  →  FFMPEG  →  H.264 / AAC</text>
+</svg>

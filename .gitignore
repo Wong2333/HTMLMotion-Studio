@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node tooling (the examples themselves are plain browser JS)
+node_modules/
+
+# Build output and local test artifacts
+dist/
+out/
+.test-tmp/
+.work/
+*.log
+*.tmp
+
+# Browsers and OS
+.DS_Store
+Thumbs.db
+chrome-profile/

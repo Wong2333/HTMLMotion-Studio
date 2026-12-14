@@ -1,0 +1,59 @@
+name: Deploy demos to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "examples/**"
+      - "runtime/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage static demo site
+        run: |
+          rm -rf _site
+          mkdir -p _site/examples
+          cp site/index.html _site/index.html
+          cp -r runtime _site/runtime
+          cp -r examples/orbit-demo _site/examples/orbit-demo
+          cp -r examples/dom-poster _site/examples/dom-poster
+          rm -rf _site/examples/*/dist
+          find _site -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

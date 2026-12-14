@@ -1,0 +1,15 @@
+{
+  "name": "dom-poster",
+  "title": "DOM POSTER — an SVG/CSS demo",
+  "artist": "HTMLMotion Studio",
+  "entry": "index.html",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 9.0,
+  "audio": null,
+  "output": "dist/dom-poster.mp4",
+  "crf": 18,
+  "preset": "medium",
+  "quality": 92
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>HTMLMotion Studio — 用 HTML 做动画，导出成视频</title>
+<style>
+  :root {
+    --bg: #04070d; --panel: #080d17; --ink: #f4efe6; --dim: rgba(244, 239, 230, .58); --faint: rgba(244, 239, 230, .34);
+    --line: rgba(244, 239, 230, .12); --cyan: #79f2ff; --pink: #ff4f7e; --gold: #ffc857; --coral: #ff7657;
+    --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace;
+    --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    --serif: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(800px 500px at 80% 8%, rgba(46, 130, 200, .2), transparent 65%),
+                radial-gradient(700px 500px at 8% 60%, rgba(255, 79, 126, .07), transparent 65%);
+  }
+  a { color: inherit; }
+  .wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; position: relative; z-index: 1; }
+  header { display: flex; align-items: center; justify-content: space-between; height: 78px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .16em; text-decoration: none; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 16px rgba(255, 200, 87, .7); }
+  .brand em { color: var(--gold); font-style: normal; }
+  nav { display: flex; gap: 22px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--dim); }
+  nav a { text-decoration: none; transition: color .2s; }
+  nav a:hover { color: var(--ink); }
+  .hero { display: grid; grid-template-columns: 1.08fr .92fr; gap: 48px; align-items: center; padding: 64px 0 84px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: var(--dim); }
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--gold); opacity: .7; }
+  h1 { margin: 24px 0 0; font-family: var(--serif); font-weight: 700; font-size: clamp(42px, 5.6vw, 78px); line-height: 1.14; letter-spacing: .02em; }
+  h1 span { color: var(--gold); }
+  .lede { margin: 24px 0 0; max-width: 600px; color: var(--dim); font-size: 16px; line-height: 1.9; letter-spacing: .02em; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 4px; text-decoration: none; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .08em; transition: transform .2s, box-shadow .2s, background .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(100deg, #f8f1e3, #ffd58a); color: #08090c; box-shadow: 0 16px 50px rgba(255, 200, 87, .14); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); background: rgba(244, 239, 230, .03); }
+  .btn-ghost:hover { background: rgba(244, 239, 230, .07); }
+  .specs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .chip { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--dim); }
+
+  .stage { position: relative; aspect-ratio: 1 / 1; max-width: 480px; margin-left: auto; width: 100%; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #0e2440 0%, #07111f 45%, #03060c 100%); box-shadow: 0 30px 90px rgba(0, 0, 0, .45); }
+  .stage::after { content: "ORBIT / 14s / 30fps"; position: absolute; left: 18px; bottom: 15px; font-family: var(--mono); font-size: 9px; letter-spacing: .18em; color: var(--faint); }
+  .star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #d7ecff; opacity: .55; }
+  .orbits { position: absolute; inset: 0; }
+  .ring { position: absolute; left: 50%; top: 50%; border: 1px solid; border-radius: 50%; transform: translate(-50%, -50%) rotate(var(--rot)); }
+  .ring.r1 { width: 79%; height: 29%; border-color: rgba(255, 79, 126, .5); animation: spin 21s linear infinite; }
+  .ring.r2 { width: 92%; height: 38%; border-color: rgba(121, 242, 255, .45); animation: spin 34s linear infinite reverse; }
+  .ring.r3 { width: 63%; height: 22%; border-color: rgba(255, 200, 87, .45); animation: spin 16s linear infinite; }
+  .halo { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; border: 1px dashed rgba(244, 239, 230, .22); border-radius: 50%; transform: translate(-50%, -50%); animation: spin 90s linear infinite reverse; }
+  .planet { position: absolute; left: 50%; top: 50%; width: 27%; height: 27%; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #8bdcff 0%, #2c6fa8 36%, #0d2643 78%, #06101c 100%);
+    box-shadow: 0 0 70px rgba(79, 180, 255, .38), inset -18px -22px 40px rgba(0, 0, 0, .45); }
+  .planet::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(255, 200, 87, .8) 20%, rgba(255, 79, 126, .28) 52%, transparent 72%); filter: blur(1px); }
+  .planet::after { content: ""; position: absolute; left: 50%; top: 50%; width: 33%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 1px solid rgba(244, 239, 230, .3); border-radius: 50%; }
+  .sat { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #fff5e8; box-shadow: 0 0 18px 4px rgba(121, 242, 255, .55); }
+  .s1 { left: 12%; top: 40%; } .s2 { right: 13%; top: 61%; box-shadow: 0 0 18px 4px rgba(255, 79, 126, .55); }
+  .s3 { left: 47%; top: 12%; background: var(--gold); box-shadow: 0 0 18px 4px rgba(255, 200, 87, .45); }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(calc(var(--rot) + 360deg)); } }
+
+  section { padding: 28px 0 70px; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .section-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: .03em; }
+  .section-head p { margin: 0 0 4px; max-width: 430px; color: var(--dim); font-size: 13px; line-height: 1.8; text-align: right; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .card { display: flex; flex-direction: column; justify-content: space-between; min-height: 230px; padding: 26px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; background: linear-gradient(150deg, rgba(15, 25, 42, .86), rgba(6, 10, 18, .9)); transition: transform .22s, border-color .22s, box-shadow .22s; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(244, 239, 230, .28); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+  .card .tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; color: var(--faint); }
+  .card h3 { margin: 16px 0 0; font-family: var(--display, "Bahnschrift", "Arial Narrow", Arial, sans-serif); font-size: clamp(28px, 3vw, 42px); font-weight: 800; letter-spacing: .02em; }
+  .card p { margin: 12px 0 0; color: var(--dim); font-size: 13px; line-height: 1.8; max-width: 440px; }
+  .card .go { margin-top: 22px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--gold); }
+  .card.pink h3 { color: #ffd0db; } .card.cyan h3 { color: #c4f7ff; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { padding: 22px 22px 24px; border-top: 1px solid var(--line); background: linear-gradient(180deg, rgba(244, 239, 230, .025), transparent); }
+  .step .num { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; color: var(--gold); }
+  .step h3 { margin: 12px 0 0; font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+  .step p { margin: 9px 0 0; color: var(--dim); font-size: 12.5px; line-height: 1.8; }
+  .codebox { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 26px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .28); }
+  .codebox code { font-family: var(--mono); font-size: 12.5px; color: #ffe0a1; letter-spacing: .02em; white-space: pre-wrap; }
+  .codebox span { font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: .1em; }
+  footer { padding: 34px 0 54px; border-top: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 34px; gap: 40px; }
+    .stage { margin: 0 auto; max-width: 420px; }
+    nav { display: none; }
+    .section-head { display: block; } .section-head p { text-align: left; margin-top: 10px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .wrap { width: min(100% - 32px, 1180px); }
+    .cards { grid-template-columns: 1fr; }
+    .lede { font-size: 14.5px; }
+    .btn { padding: 13px 16px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><span class="brand-dot"></span>HTMLMotion <em>STUDIO</em></a>
+    <nav>
+      <a href="#demos">DEMOS</a>
+      <a href="#how">HOW IT WORKS</a>
+      <a href="#run">QUICK START</a>
+    </nav>
+  </header>
+
+  <section class="hero" style="padding-bottom: 60px;">
+    <div>
+      <div class="eyebrow">CODE-DRIVEN ANIMATION · OPEN-SOURCE · OFFLINE</div>
+      <h1>用 HTML 做动画，<br><span>导出成视频。</span></h1>
+      <p class="lede">写一个 HTML 页面，让每一帧都是时间 <strong>t</strong> 的函数。在浏览器里预览它，再用一条命令离线导出为 <strong>1080p MP4</strong>。不用框架，不用录屏，不用上传素材。它不限于 MV：片头、动态海报、解释视频、数据故事、产品/UI 动效、循环动画和音乐可视化都可以使用同一套流程。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="examples/orbit-demo/">▶ 播放 ORBIT 示例</a>
+        <a class="btn btn-ghost" href="examples/dom-poster/">查看 DOM / SVG 示例 →</a>
+      </div>
+      <div class="specs">
+        <span class="chip">Canvas 2D</span><span class="chip">SVG / DOM</span><span class="chip">任意动画类型</span><span class="chip">H.264 + AAC</span><span class="chip">Audio optional</span>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <span class="star" style="left:16%;top:18%"></span><span class="star" style="left:79%;top:22%;opacity:.35"></span>
+      <span class="star" style="left:70%;top:82%;opacity:.4"></span><span class="star" style="left:27%;top:73%"></span>
+      <span class="star" style="left:89%;top:44%;opacity:.3"></span><span class="star" style="left:42%;top:86%;opacity:.35"></span>
+      <div class="orbits">
+        <div class="halo"></div>
+        <div class="ring r1" style="--rot:-24deg"></div>
+        <div class="ring r2" style="--rot:38deg"></div>
+        <div class="ring r3" style="--rot:72deg"></div>
+        <div class="planet"></div>
+        <span class="sat s1"></span><span class="sat s2"></span><span class="sat s3"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <div class="section-head">
+      <h2>两个通用的动画示例</h2>
+      <p>它们是两种不同的制作方式，也是 GitHub Actions 冒烟测试的对象。点击即可在浏览器中实时预览。</p>
+    </div>
+    <div class="cards">
+      <a class="card cyan" href="examples/orbit-demo/">
+        <div>
+          <div class="tag">CANVAS 2D · AUDIO · 14 SEC</div>
+          <h3>ORBIT</h3>
+          <p>一个 14 秒的原创短片：由时间驱动的星球、轨道、标题与章节字幕，自带合成音轨。它使用 HTMLMotion Runtime，在页面内提供播放控制，并实现导出契约。</p>
+        </div>
+        <div class="go">打开实时预览 →</div>
+      </a>
+      <a class="card pink" href="examples/dom-poster/">
+        <div>
+          <div class="tag">SVG / DOM · NO CANVAS · 9 SEC</div>
+          <h3>DOM POSTER</h3>
+          <p>完全不使用 Canvas 的动态海报。DOM 与 SVG 元素被同一个 <code>renderAt(t)</code> 驱动，导出时由无头浏览器逐帧截图，证明“HTML 动画”不限于 Canvas。</p>
+        </div>
+        <div class="go">打开实时预览 →</div>
+      </a>
+    </div>
+    <p style="margin: 18px 0 0; color: var(--dim); font-size: 13px; line-height: 1.8;">MV 只是其中一种用途。同一套管线可以制作片头、解释视频、数据故事、动态海报、产品 / UI 动效以及带或不带音轨的循环动画；导出器本身没有 MV 专用的画面或时间线逻辑。</p>
+  </section>
+
+  <section id="how" style="padding-top: 10px;">
+    <div class="section-head">
+      <h2>它是怎么工作的</h2>
+      <p>不做实时录屏，所以不会掉帧、不会音画漂移。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">STEP 01</div>
+        <h3>页面暴露 renderAt(t)</h3>
+        <p>Canvas 运行时或任意 DOM/SVG 页面实现一个确定性的渲染函数。传到第 t 秒，就画出第 t 秒。</p>
+      </div>
+      <div class="step">
+        <div class="num">STEP 02</div>
+        <h3>无头 Chrome 逐帧截图</h3>
+        <p>导出器通过 DevTools Protocol 逐帧调用 renderAt(t)，按目标帧率抓取完整页面截图，不依赖真实时间。</p>
+      </div>
+      <div class="step">
+        <div class="num">STEP 03</div>
+        <h3>ffmpeg 合成 MP4</h3>
+        <p>截图通过管道送入 ffmpeg，与音轨合成 H.264 High + AAC 视频。输出时长、分辨率和帧率可配置。</p>
+      </div>
+    </div>
+    <div class="codebox">
+      <code>$ python bin/htmlmotion init my-film
+$ python bin/htmlmotion preview my-film
+$ python bin/htmlmotion export my-film</code>
+      <span>REQUIRES PYTHON · CHROME · FFMPEG</span>
+    </div>
+  </section>
+
+  <section id="run" style="padding-top: 0;">
+    <div class="section-head">
+      <h2>在 GitHub 上运行</h2>
+      <p>仓库内的 Actions 会自动跑单元测试、导出两个示例短视频并上传构建产物。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">CI</div>
+        <h3>每次推送自动验证</h3>
+        <p>Ubuntu runner 安装 Chrome、ffmpeg 与 Noto CJK 字体，导出 3 秒 ORBIT 和 2 秒 DOM POSTER 片段。</p>
+      </div>
+      <div class="step">
+        <div class="num">PAGES</div>
+        <h3>这个站点由 Actions 部署</h3>
+        <p>仓库的 Pages 工作流会把 site 与两个示例打包为静态站点。启用 Pages 后，每次推送都会更新。</p>
+      </div>
+      <div class="step">
+        <div class="num">CLI</div>
+        <h3>项目模板开箱即用</h3>
+        <p>init 会复制 ORBIT 工程、运行时、示例音轨和配置。改 animation.js，改时长与音频，再次导出即可。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>HTMLMotion STUDIO v0.1.0 · MIT LICENSE</span>
+    <span>HTML → HEADLESS CHROMIUM → FFMPEG → MP4</span>
+  </footer>
+</div>
+</body>
+</html>

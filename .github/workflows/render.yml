@@ -1,0 +1,63 @@
+name: Render full demos
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: orbit-demo
+            project: examples/orbit-demo
+            artifact: orbit-demo-mp4
+          - name: dom-poster
+            project: examples/dom-poster
+            artifact: dom-poster-mp4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg and CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+
+      - name: Set up Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Export the full demo
+        env:
+          HTMLMOTION_CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
+          HTMLMOTION_FFMPEG: /usr/bin/ffmpeg
+        run: |
+          mkdir -p out
+          python bin/htmlmotion export "${{ matrix.project }}" --out "out/${{ matrix.name }}.mp4" \
+            --chrome-arg=--no-sandbox --chrome-arg=--disable-dev-shm-usage
+          ffmpeg -v error -i "out/${{ matrix.name }}.mp4" -f null -
+          ls -lh "out/${{ matrix.name }}.mp4"
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: out/${{ matrix.name }}.mp4
+          retention-days: 30
