@@ -1,4 +1,4 @@
-# ORBIT — 入门影片模板
+# ORBIT — 入门动画模板
 
 这是一个可以独立运行的 HTMLMotion Studio 项目：14 秒、1920×1080、30fps，使用 Canvas 2D 和原创合成音轨。
 

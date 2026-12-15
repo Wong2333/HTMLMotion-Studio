@@ -56,7 +56,6 @@ class ExportResult:
 class _Browser:
     proc: subprocess.Popen
     cdp: CDP
-    profile_dir: Path
     log_path: Path
     log_file: object
 
@@ -149,7 +148,7 @@ def _launch_browser(chrome: str, tmp_dir: Path, extra_args: list[str] | None = N
             pass
         log_file.close()
         raise
-    return _Browser(proc=proc, cdp=cdp, profile_dir=profile, log_path=log_path, log_file=log_file)
+    return _Browser(proc=proc, cdp=cdp, log_path=log_path, log_file=log_file)
 
 
 def _close_browser(b: _Browser | None) -> None:

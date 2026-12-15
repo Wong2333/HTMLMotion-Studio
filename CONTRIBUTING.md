@@ -1,6 +1,6 @@
 # Contributing to HTMLMotion Studio
 
-Thanks for considering a contribution! Issues, example films, docs fixes and PRs are all welcome.
+Thanks for considering a contribution! Issues, example animations, docs fixes and PRs are all welcome.
 
 ## Design constraints
 
@@ -31,8 +31,6 @@ python -m unittest discover -s tests -v
 python bin/htmlmotion doctor
 python bin/htmlmotion export examples/orbit-demo --start 0 --end 2 --out out/check.mp4
 ```
-
-If you change the DOM poster's inline script, check its syntax too by extracting `<script>` contents and running `node --check`.
 
 ## Pull request checklist
 

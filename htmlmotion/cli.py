@@ -77,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def cmd_init(args) -> int:
     try:
-        tgt, cfg = init_project(args.dir, force=args.force)
+        tgt, _ = init_project(args.dir, force=args.force)
     except HTMLMotionError as exc:
         _e(exc)
         return 1
@@ -180,15 +180,13 @@ def cmd_export(args) -> int:
     try:
         project = load_project(args.target)
         _apply_export_overrides(project, args)
-        result = export_project(
+        export_project(
             project,
             chrome=args.chrome,
             ffmpeg=args.ffmpeg,
             chrome_args=list(args.chrome_arg or []),
             keep_partial=bool(args.keep_partial),
         )
-        print()
-        print("Video ready:", result.output)
         return 0
     except ToolNotFound as exc:
         _e(exc)
@@ -215,16 +213,13 @@ def main(argv=None) -> int:
             pass
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "init":
-        return cmd_init(args)
-    if args.command == "preview":
-        return cmd_preview(args)
-    if args.command == "doctor":
-        return cmd_doctor(args)
-    if args.command == "export":
-        return cmd_export(args)
-    parser.print_help()
-    return 0
+    handlers = {
+        "init": cmd_init,
+        "preview": cmd_preview,
+        "doctor": cmd_doctor,
+        "export": cmd_export,
+    }
+    return handlers[args.command](args)
 
 
 if __name__ == "__main__":

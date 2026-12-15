@@ -1,9 +1,9 @@
 """Local static file server with byte-range support for preview and export."""
 from __future__ import annotations
 
-import mimetypes
 import os
 import re
+import sys
 import threading
 import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -127,7 +127,7 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = True
 
     def handle_error(self, request, client_address):
-        exc = __import__("sys").exc_info()[1]
+        exc = sys.exc_info()[1]
         if isinstance(exc, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
             return
         super().handle_error(request, client_address)

@@ -7,8 +7,6 @@ HTMLMotion Studio 支持两条路：
 
 两条路的共同点是：导出器只会调用 `window.htmlmotion.renderAt(t)` 来得到第 `t` 秒的画面。
 
-> **定位**：这是一个代码驱动的动画制作/渲染工具链，不限动画类型——片头、动态图形、解释视频、数据可视化、UI 动效、循环动画、MV 等都可以使用同一套契约。音频是可选输入。它不提供可视化时间轴、关键帧编辑器或素材库；画面由你的 HTML / Canvas / SVG / CSS / JavaScript 直接决定。
-
 ---
 
 ## 1. Canvas Runtime
@@ -130,7 +128,7 @@ window.htmlmotion = {
 
   setExportMode(on) {
     // 可选，但强烈建议：
-    // on=true 时取消您自己的 requestAnimationFrame 预览循环、隐藏预览 UI、
+    // on=true 时取消你自己的 requestAnimationFrame 预览循环、隐藏预览 UI、
     // 暂停/禁用在导出期间会自行运行的东西
   },
 
@@ -142,22 +140,11 @@ window.htmlmotion = {
 - 首屏的自动循环预览（`requestAnimationFrame`）；
 - 导出时的确定性帧。
 
-### 导出器对页面的操作
+### 导出流程
 
-以 `?` 无特殊查询参数启动本地服务器打开页面后，导出器：
+导出器会等待 `window.htmlmotion.ready`（若存在）和字体加载，调用 `setExportMode(true)`（若存在），然后逐帧调用 `renderAt(t)` 并截取整个页面。完整步骤、视口设置与编码参数见 [导出说明](export.md)。
 
-1. 在 1280×720 的初始视口加载一次页面，读取 `duration/width/height/fps/audio/title/artist`；
-2. 设置最终视口并**重新加载**页面（让布局在目标尺寸下重新计算）；
-3. 调用 `htmlmotion.ready`（若存在）并等待 `document.fonts.ready`；
-4. 隐藏滚动条，调用 `setExportMode(true)`（若存在）；
-5. 对每个输出帧 `t`：
-   - 调用 `renderAt(t)`；如果返回 Promise 就等待它；
-   - 等待浏览器两个 `requestAnimationFrame`（确保样式、布局、绘制已提交）；
-   - 通过 CDP 截取一张页面 JPEG；
-   - 写入 ffmpeg 管道；
-6. 关闭管道、等待编码完成。
-
-导出器不会替您操作内部 DOM。第 5 步截图的是**整个页面**，所以需要确保根节点铺满视口。
+导出器不会替你操作内部 DOM；截图的是整个页面，因此需要确保根节点铺满视口。
 
 ### 确定性规则
 
@@ -180,7 +167,7 @@ window.htmlmotion = {
 
     `getAnimations()` 也会返回 CSS transitions，请确保它们被正确暂停，且页面没有其它时钟在修改状态。
 - 避免依赖鼠标位置、网络状态、音频分析或真实时间。
-- 第 5 步的两个 rAF 是让 DOM 改动完成布局/绘制的保险，不代表动画在“实时播放”。
+- 导出器在每帧 `renderAt` 后等待两个 rAF，让 DOM 改动的布局/绘制落地；这不代表动画在“实时播放”。
 
 ### 处理异步资源
 

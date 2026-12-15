@@ -36,9 +36,6 @@ class Project:
             return self.config[key]
         return default
 
-    def has_config_key(self, key: str) -> bool:
-        return key in self.config
-
     @property
     def name(self) -> str:
         return str(self.value("name", Path(self.entry).stem))
@@ -111,16 +108,14 @@ def load_project(target: str | Path) -> Project:
 
 
 def _copy_template(src: Path, dst: Path) -> None:
-    ignore = shutil.ignore_patterns("dist", "*.mp4", ".DS_Store", "__pycache__", "node_modules", "htmlmotion.js")
-    for item in src.iterdir():
-        if item.is_dir():
-            if item.name in ("dist", "node_modules", "__pycache__"):
-                continue
-            shutil.copytree(item, dst / item.name, dirs_exist_ok=True)
-        elif item.name.endswith(".mp4") or item.name in ("htmlmotion.js", ".DS_Store"):
-            continue
-        else:
-            shutil.copy2(item, dst / item.name)
+    shutil.copytree(
+        src,
+        dst,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(
+            "dist", "*.mp4", ".DS_Store", "__pycache__", "node_modules", "htmlmotion.js"
+        ),
+    )
 
 
 def init_project(target: str | Path, force: bool = False) -> tuple[Path, dict]:
@@ -138,15 +133,6 @@ def init_project(target: str | Path, force: bool = False) -> tuple[Path, dict]:
     tgt.mkdir(parents=True, exist_ok=True)
     _copy_template(TEMPLATE_DIR, tgt)
     shutil.copy2(RUNTIME_FILE, tgt / "htmlmotion.js")
-
-    # The repo example loads the shared runtime with a relative path. In a fresh
-    # project the runtime sits next to index.html, so rewrite that reference.
-    index = tgt / "index.html"
-    if index.is_file():
-        text = index.read_text(encoding="utf-8")
-        text2 = re.sub(r"(?:\.\./)+runtime/htmlmotion\.js", "./htmlmotion.js", text)
-        if text2 != text:
-            index.write_text(text2, encoding="utf-8")
 
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", tgt.name).strip("-") or "my-film"
     cfg_path = tgt / CONFIG_NAME

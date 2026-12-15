@@ -166,7 +166,6 @@
         }
         finishPlayback();
       });
-      audio.addEventListener('volumechange', updateUI);
       try { audio.load(); } catch (e) {}
     }
     if (!audio) { muteBtn.style.display = 'none'; }
@@ -338,8 +337,6 @@
         toggleFullscreen();
       }
     });
-    document.addEventListener('fullscreenchange', updateUI);
-
     var ready = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
       if (!playing && !exportMode) drawAt(t);
     });
